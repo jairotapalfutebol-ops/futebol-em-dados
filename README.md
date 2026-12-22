@@ -6,7 +6,12 @@ Projeto voluntário e sem fins lucrativos. Não é oficial e não tem ligação 
 
 ## O que tem aqui
 
-Tudo fica no arquivo `pacote.json`:
+| Arquivo | Conteúdo | Situação |
+|---|---|---|
+| `serie-a-2026.pacote.json` | 20 clubes e 620 jogadores | Completo |
+| `serie-b-2026.pacote.json` | 20 clubes e 687 jogadores | Rascunho: falta `overall` em todos, e nascimento e posição exata em parte |
+
+Cada arquivo tem três listas:
 
 | Lista | Conteúdo |
 |---|---|
@@ -18,16 +23,16 @@ Os campos `overall`, `reputation` e `finance` são **estimativas da comunidade**
 
 ## Como usar
 
-Baixe o `pacote.json` e abra em qualquer linguagem ou ferramenta que leia JSON.
+Baixe o arquivo da liga e abra em qualquer linguagem ou ferramenta que leia JSON.
 
 ```js
-const dados = JSON.parse(require("fs").readFileSync("pacote.json", "utf8"));
-console.log(dados.players.filter((j) => j.club === "clube01"));
+const dados = JSON.parse(require("fs").readFileSync("serie-a-2026.pacote.json", "utf8"));
+console.log(dados.players.filter((j) => j.club === "fla"));
 ```
 
 ## Como contribuir
 
-1. Edite o `pacote.json` pelo lápis do GitHub.
+1. Edite o arquivo da liga pelo lápis do GitHub.
 2. Abra um pull request dizendo o que mudou e **qual é a fonte**.
 3. Espere a conferência automática e a revisão.
 
