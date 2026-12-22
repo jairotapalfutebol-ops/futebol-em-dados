@@ -22,6 +22,7 @@ jobs:
               const pos = new Set(["GL","ZAG","LD","LE","VOL","MC","MEI","ME","MD","ADD","ADE","ATA","PE","PD","SA"]);
               const clubes = new Set(p.teams.filter((t) => t.kind === "club").map((t) => t.id));
               const nacoes = new Set(p.nations.map((n) => n.id));
+              if (!Number.isInteger(p.year) || p.year < 1900 || p.year > 2100) erros.push("Falta o ano da temporada no começo do arquivo, sem aspas. Exemplo: \"year\": 2026");
               if (clubes.size !== 20) erros.push(`Precisa de 20 clubes, tem ${clubes.size}`);
               for (const lista of ["nations", "teams", "players"]) {
                 const vistos = new Set();
