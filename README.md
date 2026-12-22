@@ -11,7 +11,7 @@ Projeto voluntário e sem fins lucrativos. Não é oficial e não tem ligação 
 | `serie-a-2026.pacote.json` | 20 clubes e 620 jogadores | Completo |
 | `serie-b-2026.pacote.json` | 20 clubes e 687 jogadores | Rascunho: falta `overall` em todos, e nascimento e posição exata em parte |
 
-Cada arquivo tem três listas:
+Cada arquivo começa com `year`, o ano da temporada (obrigatório), e tem três listas:
 
 | Lista | Conteúdo |
 |---|---|
