@@ -1,0 +1,57 @@
+name: Conferir pacote
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir os pacotes
+        run: |
+          cat > /tmp/conferir.cjs <<'FIM'
+          const fs = require("fs");
+          const arquivos = fs.readdirSync(".").filter((a) => a.endsWith("pacote.json"));
+          if (!arquivos.length) { console.log("Nenhum arquivo terminado em pacote.json"); process.exit(1); }
+          let falhou = false;
+          for (const arquivo of arquivos) {
+            const erros = [];
+            let semForca = 0, semPais = 0;
+            try {
+              const p = JSON.parse(fs.readFileSync(arquivo, "utf8"));
+              const pos = new Set(["GL","ZAG","LD","LE","VOL","MC","MEI","ME","MD","ADD","ADE","ATA","PE","PD","SA"]);
+              const clubes = new Set(p.teams.filter((t) => t.kind === "club").map((t) => t.id));
+              const nacoes = new Set(p.nations.map((n) => n.id));
+              if (clubes.size !== 20) erros.push(`Precisa de 20 clubes, tem ${clubes.size}`);
+              for (const lista of ["nations", "teams", "players"]) {
+                const vistos = new Set();
+                for (const x of p[lista]) {
+                  if (vistos.has(x.id)) erros.push(`${lista}: id repetido ${x.id}`);
+                  vistos.add(x.id);
+                }
+              }
+              for (const t of p.teams) if (!nacoes.has(t.nation)) erros.push(`${t.name}: nação "${t.nation}" não está em nations`);
+              for (const j of p.players) {
+                if (j.nation === undefined) semPais++;
+                else if (!nacoes.has(j.nation)) erros.push(`${j.name}: nação "${j.nation}" não está em nations`);
+                if (j.club !== undefined && !clubes.has(j.club)) erros.push(`${j.name}: clube "${j.club}" não existe`);
+                if (!j.positions?.length || j.positions.some((c) => !pos.has(c))) erros.push(`${j.name}: posição errada`);
+              }
+              for (const c of clubes) {
+                const n = p.players.filter((j) => j.club === c).length;
+                if (n < 18) erros.push(`${c}: só ${n} jogadores, o recomendado é 18 ou mais`);
+              }
+              for (const j of p.players) {
+                if (!j.attrs && j.overall === undefined) semForca++;
+                else if (j.overall !== undefined && !(j.overall >= 1 && j.overall <= 99)) erros.push(`${j.name}: overall vai de 1 a 99`);
+              }
+            } catch (e) { erros.push(`Não deu para ler: ${e.message}`); }
+            console.log(`${arquivo}: ${erros.length ? "com erros" : "certo"}`);
+            if (semForca) console.log(`  aviso: ${semForca} jogadores sem overall`);
+            if (semPais) console.log(`  aviso: ${semPais} jogadores sem país`);
+            for (const e of erros) console.log(`  ${e}`);
+            if (erros.length) falhou = true;
+          }
+          process.exit(falhou ? 1 : 0);
+          FIM
+          node /tmp/conferir.cjs
